@@ -1,0 +1,47 @@
+{
+  "format": "history-timeline-solitaire-taxonomy",
+  "version": 1,
+  "note": "問題データの単元・学習段階・タグの定義。将来の難易度別・テーマ別出題機能で使う予定（現在のゲーム本体は読み込まない）。",
+  "levels": [
+    { "difficulty": 1, "name": "中学基礎", "desc": "中学校の教科書の本文で扱われる出来事" },
+    { "difficulty": 2, "name": "高校標準", "desc": "高校（歴史総合・日本史探究・世界史探究）の教科書の本文で扱われる出来事" },
+    { "difficulty": 3, "name": "大学受験標準", "desc": "高校の教科書で扱われ、共通テスト・一般入試の対策で押さえておきたい出来事" }
+  ],
+  "tagPrefixes": {
+    "時代": ["原始", "古代", "中世", "近世", "近代", "現代"],
+    "地域": ["日本", "朝鮮", "中国", "東南アジア", "南アジア", "内陸アジア", "西アジア", "アフリカ", "ヨーロッパ", "ロシア", "アメリカ大陸", "オセアニア", "世界"],
+    "テーマ": ["政治", "法・制度", "戦争・外交", "宗教", "思想・学問", "文化・芸術", "経済・社会", "交流・交易", "科学・技術"],
+    "単元": ["J01", "J02", "J03", "J04", "J05", "J06", "J07", "J08", "J09", "J10", "W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W10", "W11", "W12", "W13", "W14", "S01", "S02", "S03", "S04"]
+  },
+  "regionField": ["日本", "朝鮮", "中国", "東南アジア", "南アジア", "内陸アジア", "西アジア", "アフリカ", "ヨーロッパ", "ロシア", "アメリカ大陸", "オセアニア"],
+  "units": [
+    { "id": "J01", "area": "日本史", "title": "原始・古代（旧石器〜古墳）", "target": 9, "existing": 2, "created": 7 },
+    { "id": "J02", "area": "日本史", "title": "飛鳥・奈良", "target": 26, "existing": 4, "created": 22 },
+    { "id": "J03", "area": "日本史", "title": "平安", "target": 18, "existing": 3, "created": 15 },
+    { "id": "J04", "area": "日本史", "title": "鎌倉", "target": 18, "existing": 4, "created": 14 },
+    { "id": "J05", "area": "日本史", "title": "建武の新政・南北朝・室町・戦国", "target": 20, "existing": 4, "created": 16 },
+    { "id": "J06", "area": "日本史", "title": "安土桃山・江戸前期", "target": 18, "existing": 6, "created": 12 },
+    { "id": "J07", "area": "日本史", "title": "江戸中期・後期", "target": 17, "existing": 2, "created": 15 },
+    { "id": "J08", "area": "日本史", "title": "幕末・明治", "target": 22, "existing": 7, "created": 15 },
+    { "id": "J09", "area": "日本史", "title": "大正・昭和戦前", "target": 17, "existing": 4, "created": 13 },
+    { "id": "J10", "area": "日本史", "title": "戦後〜現代", "target": 15, "existing": 4, "created": 11 },
+    { "id": "W01", "area": "世界史", "title": "古代オリエント・ギリシア・ローマ", "target": 30, "existing": 0, "created": 30 },
+    { "id": "W02", "area": "世界史", "title": "古代〜唐の中国と東アジア", "target": 22, "existing": 1, "created": 21 },
+    { "id": "W03", "area": "世界史", "title": "南アジア・東南アジア・内陸アジア", "target": 12, "existing": 0, "created": 12 },
+    { "id": "W04", "area": "世界史", "title": "イスラーム世界の成立と発展", "target": 16, "existing": 0, "created": 16 },
+    { "id": "W05", "area": "世界史", "title": "中世ヨーロッパ", "target": 20, "existing": 1, "created": 19 },
+    { "id": "W06", "area": "世界史", "title": "宋〜清の中国と東アジア", "target": 18, "existing": 1, "created": 17 },
+    { "id": "W07", "area": "世界史", "title": "大航海時代・ルネサンス・宗教改革", "target": 18, "existing": 8, "created": 10 },
+    { "id": "W08", "area": "世界史", "title": "主権国家体制と絶対王政", "target": 14, "existing": 1, "created": 13 },
+    { "id": "W09", "area": "世界史", "title": "市民革命・ナポレオン", "target": 20, "existing": 16, "created": 4 },
+    { "id": "W10", "area": "世界史", "title": "19世紀の欧米と国民国家", "target": 16, "existing": 7, "created": 9 },
+    { "id": "W11", "area": "世界史", "title": "帝国主義とアジア・アフリカ", "target": 18, "existing": 2, "created": 16 },
+    { "id": "W12", "area": "世界史", "title": "第一次世界大戦と戦間期", "target": 16, "existing": 6, "created": 10 },
+    { "id": "W13", "area": "世界史", "title": "第二次世界大戦", "target": 12, "existing": 2, "created": 10 },
+    { "id": "W14", "area": "世界史", "title": "冷戦と現代世界", "target": 18, "existing": 3, "created": 15 },
+    { "id": "S01", "area": "歴史総合・同時代史", "title": "近代化と結びつく世界（18〜19世紀）", "target": 18, "existing": 0, "created": 18 },
+    { "id": "S02", "area": "歴史総合・同時代史", "title": "国際秩序の変化と大衆化（20世紀前半）", "target": 16, "existing": 0, "created": 16 },
+    { "id": "S03", "area": "歴史総合・同時代史", "title": "グローバル化と現代の課題", "target": 16, "existing": 0, "created": 16 },
+    { "id": "S04", "area": "歴史総合・同時代史", "title": "同時代クロス（日本と世界の同じ時代）", "target": 20, "existing": 0, "created": 20 }
+  ]
+}
