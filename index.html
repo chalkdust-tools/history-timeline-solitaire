@@ -8,7 +8,8 @@
   <meta name="referrer" content="no-referrer" />
   <title>歴史タイムライン・ソリティア｜授業・自習用カードゲーム</title>
   <!--
-    歴史タイムライン・ソリティア v3.1.2（出題枚数に20・30・50・100枚を追加）
+    歴史タイムライン・ソリティア v3.2（先生用「自習課題を作る」画面と、短い課題URL #task=… を追加）
+    v3.1.2（出題枚数に20・30・50・100枚を追加）
     v3.1.1（範囲をまとめた単元「日本史・世界史・全範囲」を追加）
     v3.1（公開版：全28単元・500枚の問題データを統合。状態は未検証〔AIによる相互点検済み・教科書との照合前〕）
     - 単一HTMLファイルで動作（外部ライブラリ・サーバー・ログイン不要）
@@ -1498,6 +1499,11 @@
     }
     .cm-panel h4 { margin: 0 0 6px; color: var(--primary); }
     .cm-panel textarea { font-size: 0.8rem; font-family: Consolas, "Courier New", monospace; }
+    .task-form { display: grid; grid-template-columns: max-content 1fr; gap: 10px 12px; align-items: center; margin: 10px 0 6px; font-size: 0.9rem; }
+    .task-form label { font-weight: 700; }
+    .task-form select { width: 100%; min-width: 0; }
+    .task-output { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .task-output label { font-weight: 700; font-size: 0.88rem; }
     .cm-share-opts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 10px; font-size: 0.85rem; }
     .cm-share-opts select { font-size: 0.85rem; padding: 5px 8px; }
     .cm-empty { color: var(--text-muted); font-size: 0.88rem; background: #f7f5ef; border-radius: 8px; padding: 14px; }
@@ -1575,6 +1581,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn-primary" id="btnOpenTask">👩‍🏫 先生用・自習課題を作る</button>
         <button type="button" class="btn-light" id="btnSoundToggle" title="効果音のオン・オフ" aria-pressed="false">🔇 効果音: OFF</button>
         <button type="button" class="btn-light" id="btnOpenCustom">✏️ 問題の作成・管理</button>
         <button type="button" class="btn-light" id="btnOpenDex">📚 図鑑・記録</button>
@@ -1612,6 +1619,7 @@
           <select id="goalSelect">
             <option value="5">5枚（授業導入・短時間）</option>
             <option value="8" selected>8枚（標準・自習向け）</option>
+            <option value="10">10枚（短めの復習）</option>
             <option value="12">12枚（じっくり挑戦）</option>
             <option value="20">20枚（単元の復習）</option>
             <option value="30">30枚（まとめの復習）</option>
@@ -1861,6 +1869,57 @@
   <!-- =========================================================
        モーダル3：遊び方ガイド
        ========================================================= -->
+  <!-- 先生用：自習課題を作る（収録済みの問題から、短い課題URLと配布文を作る） -->
+  <div class="modal-backdrop" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="taskTitle">👩‍🏫 先生用・自習課題を作る</h3>
+        <button type="button" class="btn-outline" id="btnCloseTask">閉じる</button>
+      </div>
+      <p class="dex-summary">収録済みの問題から、自習課題のURLと生徒への配布文を作ります。問題の編集・保存は必要ありません。</p>
+      <div class="task-form">
+        <label for="taskSubject">科目</label>
+        <select id="taskSubject">
+          <option value="j" selected>日本史</option>
+          <option value="w">世界史</option>
+          <option value="s">歴史総合</option>
+        </select>
+        <label for="taskRange">出題範囲</label>
+        <select id="taskRange"></select>
+        <label for="taskCount">出題枚数</label>
+        <select id="taskCount">
+          <option value="10">10枚</option>
+          <option value="20" selected>20枚</option>
+          <option value="30">30枚</option>
+          <option value="50">50枚</option>
+          <option value="100">100枚</option>
+        </select>
+        <label for="taskDiff">難易度</label>
+        <select id="taskDiff">
+          <option value="intro">入門（ライフ無制限・ヒント常時表示）</option>
+          <option value="standard" selected>標準（ライフ5・ヒント2段階）</option>
+          <option value="challenge">挑戦（ライフ3・ヒントなし）</option>
+        </select>
+      </div>
+      <p class="dex-summary" id="taskRangeInfo"></p>
+      <button type="button" class="btn-primary" id="btnCreateTask">✅ 課題を作成する</button>
+      <div id="taskOutput" class="task-output" hidden>
+        <p class="cm-warn" id="taskFileWarn" hidden>⚠️ このページはパソコン内のファイルとして開かれているため、作られるURLは他の端末では開けません。GitHub Pages などで公開したページを開いてから、課題を作ってください。</p>
+        <label for="taskUrl">課題URL</label>
+        <input type="text" id="taskUrl" readonly />
+        <div class="cm-toolbar">
+          <button type="button" class="btn-primary btn-sm" id="btnCopyTaskUrl">📋 URLをコピー</button>
+          <a class="btn-outline btn-sm" id="taskOpenLink" href="#" target="_blank" rel="noopener noreferrer">↗ 新しいタブで開いて確認</a>
+        </div>
+        <label for="taskText">生徒への配布文（URL付き・書きかえもできます）</label>
+        <textarea id="taskText" rows="8"></textarea>
+        <div class="cm-toolbar">
+          <button type="button" class="btn-primary btn-sm" id="btnCopyTaskText">📋 配布文をコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -6086,6 +6145,7 @@
       const RANGE_DECKS = [
         { key: "range_japan", title: "日本史：全範囲（J01〜J10）", prefix: "j" },
         { key: "range_world", title: "世界史：全範囲（W01〜W14）", prefix: "w" },
+        { key: "range_sogo",  title: "歴史総合：全範囲（S01〜S04）", prefix: "s" },
         { key: "range_all",   title: "全範囲（日本史・世界史・歴史総合）", prefix: "" }
       ];
       RANGE_DECKS.forEach((r) => {
@@ -6272,7 +6332,7 @@
     const INPUT_LOCK_MS = 450;           // 配置直後の多重クリック防止時間
     const LIMITS = { deckTitle: 60, title: 80, desc: 300, category: 20, region: 20, era: 20, hint: 120, cards: 200 };
     const MIN_CARDS = 4;                 // 独自単元に必要な最低枚数（基準カード1枚＋出題3枚）
-    const GOAL_OPTIONS = [5, 8, 12, 20, 30, 50, 100];     // 出題枚数の選択肢
+    const GOAL_OPTIONS = [5, 8, 10, 12, 20, 30, 50, 100];     // 出題枚数の選択肢
 
     // 共有URL・JSON入出力
     const SHARE_PREFIX = "deck=";        // 共有URLは「…/index.html#deck=1.z.（データ）」の形
@@ -8807,6 +8867,7 @@
       if (!res) return false;
       if (res.error) { showShareError(res.error); return false; }
       const fp = deckFingerprint(res.deck);
+      activeTask = null;
       sharedDeck = { key: `shared:${fp}`, title: res.deck.title, cards: res.deck.cards, fp, opts: res.opts };
       currentDeckKey = sharedDeck.key;
       if ($("modeSelect").value === "stage") $("modeSelect").value = "normal";
@@ -8836,9 +8897,9 @@
       b.hidden = false;
     }
 
-    function showShareError(message) {
+    function showShareError(message, what) {
       const b = $("shareBanner");
-      $("shareBannerText").textContent = `⚠️ 共有URLの問題を読み込めませんでした：${message}。いつもの単元で始めます。`;
+      $("shareBannerText").textContent = `⚠️ ${what || "共有URLの問題"}を読み込めませんでした：${message}。いつもの単元で始めます。`;
       $("btnShareSave").hidden = true;
       $("btnShareExit").textContent = "閉じる";
       b.classList.add("error");
@@ -8871,6 +8932,177 @@
       populateDeckSelect();
       renderShareBanner();
       showToast("💾 この端末に保存しました（「問題の作成・管理」に追加されます）");
+    }
+
+    /* =========================================================
+       11-4b. 先生用・自習課題（短い課題URL）
+       ---------------------------------------------------------
+       ・収録済みの単元だけを使う。URLには問題データを入れず、
+         「単元ID・出題枚数・難易度」だけを入れる
+       ・形式：#task=1.（単元ID）.（出題枚数）.（難易度 i/s/c）　例：#task=1.j03.20.s
+       ・従来の共有URL（#deck=…）はそのまま使える
+       ========================================================= */
+    const TASK_PREFIX = "task=";
+    const TASK_COUNTS = [10, 20, 30, 50, 100];
+    const TASK_DIFF_CODES = { i: "intro", s: "standard", c: "challenge" };
+    const TASK_SUBJECTS = [
+      { id: "j", label: "日本史", range: "range_japan" },
+      { id: "w", label: "世界史", range: "range_world" },
+      { id: "s", label: "歴史総合", range: "range_sogo" }
+    ];
+    let activeTask = null; // 課題URLで開いているとき { deckKey, n, d }
+
+    /** 科目ごとの出題範囲（先頭が全範囲、続いて各単元） */
+    function taskDeckKeys(subjectId) {
+      const s = TASK_SUBJECTS.find((x) => x.id === subjectId);
+      if (!s) return [];
+      return [s.range, ...Object.keys(DATA_DECKS).filter((k) => k.startsWith(subjectId))]
+        .filter((k) => hasOwn(BUILTIN_DECKS, k));
+    }
+
+    function isTaskDeckKey(key) {
+      return TASK_SUBJECTS.some((s) => taskDeckKeys(s.id).includes(key));
+    }
+
+    /** 出題できる最大枚数（基準カード1枚を除く） */
+    function taskAvailable(key) {
+      return hasOwn(BUILTIN_DECKS, key) ? Math.max(0, deckCards(BUILTIN_DECKS[key]).length - 1) : 0;
+    }
+
+    function buildTaskHash(key, n, d) {
+      const code = Object.keys(TASK_DIFF_CODES).find((c) => TASK_DIFF_CODES[c] === d);
+      return `${TASK_PREFIX}1.${key}.${n}.${code}`;
+    }
+
+    function isTaskHash(hash) {
+      return typeof hash === "string" && hash.startsWith("#" + TASK_PREFIX);
+    }
+
+    /** 戻り値 null（課題URLではない）／{ error }／{ deckKey, n, d } */
+    function readTaskHash(hash) {
+      if (!isTaskHash(hash)) return null;
+      const m = hash.slice(1 + TASK_PREFIX.length).match(/^(\d{1,3})\.([a-z0-9_]{1,30})\.(\d{1,4})\.([a-z])$/);
+      if (!m) return { error: "URLの形式が正しくありません（URLが途中で切れているか、余分な文字がついている可能性があります）" };
+      if (m[1] !== "1") return { error: "新しい版のアプリで作られた課題URLのため読み込めません" };
+      if (!isTaskDeckKey(m[2])) return { error: "指定された単元が見つかりません" };
+      const n = Number(m[3]);
+      if (!TASK_COUNTS.includes(n)) return { error: "出題枚数の指定が正しくありません" };
+      const d = TASK_DIFF_CODES[m[4]];
+      if (!d) return { error: "難易度の指定が正しくありません" };
+      return { deckKey: m[2], n, d };
+    }
+
+    /** 課題URLで開いたとき：指定の単元・枚数・難易度で始める（端末の保存データには書き込まない） */
+    function applyTaskFromHash() {
+      const res = readTaskHash(location.hash);
+      if (!res) return false;
+      if (res.error) { activeTask = null; showShareError(res.error, "課題URL"); return false; }
+      activeTask = res;
+      currentDeckKey = res.deckKey;
+      if ($("modeSelect").value !== "normal") $("modeSelect").value = "normal";
+      state.stageId = null;
+      $("difficultySelect").value = res.d;
+      $("goalSelect").value = String(res.n);
+      ["resultModal", "causalModal", "stageModal", "customModal", "dexModal", "taskModal"].forEach(closeModal);
+      populateDeckSelect();
+      renderTaskBanner();
+      startNewGame();
+      return true;
+    }
+
+    function renderTaskBanner() {
+      const b = $("shareBanner");
+      if (!activeTask) { b.hidden = true; return; }
+      const deck = BUILTIN_DECKS[activeTask.deckKey];
+      $("shareBannerText").textContent =
+        `📋 先生の自習課題：「${deck.title}」から${activeTask.n}枚・難易度「${DIFFICULTIES[activeTask.d].label}」で取り組みます。` +
+        "最後まで終わったら「📝 学習成果をコピー（提出用）」を押して提出してください。";
+      $("btnShareSave").hidden = true;
+      $("btnShareExit").textContent = "✖ 課題をやめる";
+      b.classList.remove("error");
+      b.hidden = false;
+    }
+
+    function exitTask() {
+      activeTask = null;
+      clearShareHash();
+      $("shareBanner").hidden = true;
+    }
+
+    /* ---------- 課題を作る画面 ---------- */
+    function openTaskMaker() {
+      renderTaskRanges();
+      openModal("taskModal");
+    }
+
+    function renderTaskRanges() {
+      const sel = $("taskRange");
+      const prev = sel.value;
+      const keys = taskDeckKeys($("taskSubject").value);
+      sel.textContent = "";
+      keys.forEach((k, i) => {
+        const total = deckCards(BUILTIN_DECKS[k]).length;
+        const ok = taskAvailable(k) >= TASK_COUNTS[0];
+        const label = i === 0 ? `全範囲（${total}枚）` : `${BUILTIN_DECKS[k].title}（${total}枚）`;
+        const opt = el("option", null, ok ? label : `${label}…枚数が少ないため選べません`);
+        opt.value = k;
+        opt.disabled = !ok;
+        sel.appendChild(opt);
+      });
+      const usable = keys.filter((k) => taskAvailable(k) >= TASK_COUNTS[0]);
+      sel.value = usable.includes(prev) ? prev : usable[0];
+      renderTaskCounts();
+    }
+
+    /** 選んだ範囲の枚数を超える出題枚数は選べないようにする */
+    function renderTaskCounts() {
+      const key = $("taskRange").value;
+      const avail = taskAvailable(key);
+      const sel = $("taskCount");
+      Array.from(sel.options).forEach((o) => {
+        const n = Number(o.value);
+        o.disabled = n > avail;
+        o.textContent = n > avail ? `${n}枚（範囲の枚数を超えるため選べません）` : `${n}枚`;
+      });
+      if (Number(sel.value) > avail) {
+        const ok = TASK_COUNTS.filter((n) => n <= avail);
+        sel.value = String(ok.length ? ok[ok.length - 1] : TASK_COUNTS[0]);
+      }
+      const total = hasOwn(BUILTIN_DECKS, key) ? deckCards(BUILTIN_DECKS[key]).length : 0;
+      $("taskRangeInfo").textContent = `この範囲は${total}枚です（はじめに年表に置く基準カード1枚を除き、最大${avail}枚まで出題できます）。`;
+      hideTaskOutput();
+    }
+
+    function hideTaskOutput() {
+      $("taskOutput").hidden = true;
+    }
+
+    function buildTaskText(key, n, d, url) {
+      return [
+        "【歴史の自習課題】",
+        `範囲：${BUILTIN_DECKS[key].title}`,
+        `出題：${n}枚／難易度：${DIFFICULTIES[d].label}（${DIFF_DETAIL[d]}）`,
+        "① 下のURLを開き、出来事のカードを年代順に年表へ並べてください。",
+        "② 最後まで終わったら「📝 学習成果をコピー（提出用）」を押し、先生が指示した場所に貼り付けて提出してください。",
+        url
+      ].join("\n");
+    }
+
+    function createTask() {
+      const key = $("taskRange").value;
+      const n = Number($("taskCount").value);
+      const d = $("taskDiff").value;
+      if (!isTaskDeckKey(key) || !TASK_COUNTS.includes(n) || n > taskAvailable(key) || !hasOwn(DIFFICULTIES, d)) {
+        showToast("設定を確認してください（出題枚数が範囲の枚数を超えています）");
+        return;
+      }
+      const url = `${shareBaseUrl()}#${buildTaskHash(key, n, d)}`;
+      $("taskUrl").value = url;
+      $("taskOpenLink").href = url;
+      $("taskText").value = buildTaskText(key, n, d, url);
+      $("taskFileWarn").hidden = location.protocol === "http:" || location.protocol === "https:";
+      $("taskOutput").hidden = false;
+      $("taskOutput").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     /* =========================================================
@@ -9516,6 +9748,9 @@
     function deckKindLabel(key) {
       if (isStageKey(key)) return "テーマ別ステージ";
       if (sharedDeck && key === sharedDeck.key) return "共有された問題";
+      if (activeTask && key === activeTask.deckKey) {
+        return `先生の自習課題・課題URLの指定は出題${activeTask.n}枚・難易度「${DIFFICULTIES[activeTask.d].label}」`;
+      }
       if (customDecks.has(key)) return "独自単元";
       return "標準の単元";
     }
@@ -9608,6 +9843,7 @@
       // 単元・モード・難易度・出題枚数の変更 → やり直し
       $("deckSelect").addEventListener("change", (e) => {
         currentDeckKey = e.target.value;
+        if (activeTask && currentDeckKey !== activeTask.deckKey) exitTask(); // 課題以外の単元に切り替えたら課題の案内を閉じる
         startNewGame();
       });
       $("modeSelect").addEventListener("change", () => {
@@ -9750,11 +9986,24 @@
           $("shareBanner").hidden = true;
           return;
         }
+        if (activeTask) { exitTask(); return; }
         exitShared();
       });
       window.addEventListener("hashchange", () => {
         if (isShareHash(location.hash)) applyShareFromHash();
+        else if (isTaskHash(location.hash)) applyTaskFromHash();
       });
+
+      // 先生用・自習課題を作る
+      $("btnOpenTask").addEventListener("click", openTaskMaker);
+      $("btnCloseTask").addEventListener("click", () => closeModal("taskModal"));
+      $("taskSubject").addEventListener("change", renderTaskRanges);
+      $("taskRange").addEventListener("change", renderTaskCounts);
+      $("taskCount").addEventListener("change", hideTaskOutput);
+      $("taskDiff").addEventListener("change", hideTaskOutput);
+      $("btnCreateTask").addEventListener("click", createTask);
+      $("btnCopyTaskUrl").addEventListener("click", (e) => copyFromField(e.currentTarget, $("taskUrl"), "📋 URLをコピー"));
+      $("btnCopyTaskText").addEventListener("click", (e) => copyFromField(e.currentTarget, $("taskText"), "📋 配布文をコピー"));
 
       // 遊び方モーダル
       $("btnHowTo").addEventListener("click", () => openModal("howToModal"));
@@ -9768,12 +10017,14 @@
         if ($("causalModal").classList.contains("open")) { $("btnCloseCausal").click(); return; }
         if ($("stageModal").classList.contains("open")) { closeStageSelect(); return; }
         if ($("customModal").classList.contains("open")) { closeCustomManager(); return; }
-        ["howToModal", "resultModal", "dexModal"].forEach(closeModal);
+        ["howToModal", "resultModal", "dexModal", "taskModal"].forEach(closeModal);
       });
 
-      // ゲーム初回スタート（共有URLで開いたときは、その問題で始める）
+      // ゲーム初回スタート（共有URL・課題URLで開いたときは、その問題で始める）
       if (isShareHash(location.hash)) {
         applyShareFromHash().then((ok) => { if (!ok) startNewGame(); }, () => startNewGame());
+      } else if (isTaskHash(location.hash)) {
+        if (!applyTaskFromHash()) startNewGame();
       } else {
         startNewGame();
       }
