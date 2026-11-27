@@ -8,7 +8,8 @@
   <meta name="referrer" content="no-referrer" />
   <title>歴史タイムライン・ソリティア｜授業・自習用カードゲーム</title>
   <!--
-    歴史タイムライン・ソリティア v3.1（公開版：全28単元・500枚の問題データを統合。状態は未検証〔AIによる相互点検済み・教科書との照合前〕）
+    歴史タイムライン・ソリティア v3.1.1（範囲をまとめた単元「日本史・世界史・全範囲」を追加）
+    v3.1（公開版：全28単元・500枚の問題データを統合。状態は未検証〔AIによる相互点検済み・教科書との照合前〕）
     - 単一HTMLファイルで動作（外部ライブラリ・サーバー・ログイン不要）
     - GitHub Pages などの静的ホスティングにそのまま配置できます（ファイル名 index.html）
     - 使い方は同じフォルダの README.md を参照してください
@@ -6076,6 +6077,27 @@
         BUILTIN_DECKS[k].cards.forEach(syncCard);
       });
       CAMPAIGNS.forEach((cp) => cp.chapters.forEach((ch) => ch.cards.forEach(syncCard)));
+      // 範囲をまとめた単元（複数の単元にある同じカードは1枚にまとめる）
+      const RANGE_DECKS = [
+        { key: "range_japan", title: "日本史：全範囲（J01〜J10）", prefix: "j" },
+        { key: "range_world", title: "世界史：全範囲（W01〜W14）", prefix: "w" },
+        { key: "range_all",   title: "全範囲（日本史・世界史・歴史総合）", prefix: "" }
+      ];
+      RANGE_DECKS.forEach((r) => {
+        if (Object.prototype.hasOwnProperty.call(BUILTIN_DECKS, r.key)) return;
+        const seen = new Set();
+        const cards = [];
+        Object.keys(DATA_DECKS).forEach((k) => {
+          if (!k.startsWith(r.prefix)) return;
+          DATA_DECKS[k].cards.forEach((c) => {
+            const id = cardId(c);
+            if (seen.has(id)) return;
+            seen.add(id);
+            cards.push(c);
+          });
+        });
+        BUILTIN_DECKS[r.key] = { title: r.title, cards };
+      });
       Object.keys(DATA_DECKS).forEach((k) => {
         if (Object.prototype.hasOwnProperty.call(BUILTIN_DECKS, k)) return;
         BUILTIN_DECKS[k] = { title: DATA_DECKS[k].title, cards: DATA_DECKS[k].cards };
@@ -8952,6 +8974,8 @@
       const sel = $("cmBuiltinSelect");
       if (sel.options.length === 0) {
         Object.keys(BUILTIN_DECKS).forEach((k) => {
+          // 独自単元の上限枚数を超える単元（全範囲など）は、複製しても保存できないので出さない
+          if (BUILTIN_DECKS[k].cards.length > LIMITS.cards) return;
           const opt = el("option", null, `${BUILTIN_DECKS[k].title}（${BUILTIN_DECKS[k].cards.length}枚）`);
           opt.value = k;
           sel.appendChild(opt);
