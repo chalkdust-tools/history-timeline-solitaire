@@ -8,7 +8,8 @@
   <meta name="referrer" content="no-referrer" />
   <title>歴史タイムライン・ソリティア｜授業・自習用カードゲーム</title>
   <!--
-    歴史タイムライン・ソリティア v3.3（課題の配布用プリント〔QRコードつき〕と紙で解く問題プリント〔解答つき〕を印刷・PDFで出せるようにした）
+    歴史タイムライン・ソリティア v3.4（全範囲の出題と紙の問題プリントを、近い年代の出来事のまとまりで組むようにした）
+    v3.3（課題の配布用プリント〔QRコードつき〕と紙で解く問題プリント〔解答つき〕を印刷・PDFで出せるようにした）
     v3.2（先生用「自習課題を作る」画面と、短い課題URL #task=… を追加）
     v3.1.2（出題枚数に20・30・50・100枚を追加）
     v3.1.1（範囲をまとめた単元「日本史・世界史・全範囲」を追加）
@@ -6621,6 +6622,65 @@
       return copy;
     }
 
+    /* ---------- 近い年代の出来事をまとめて選ぶ（v3.4） ---------- */
+    const NEAR_GROUP = 5; // 1つのまとまりの枚数の目安
+
+    function isRangeDeckKey(key) {
+      return typeof key === "string" && key.startsWith("range_") && Object.prototype.hasOwnProperty.call(BUILTIN_DECKS, key);
+    }
+
+    /** total枚を、ほぼ同じ大きさ（最大 size 枚）のまとまりに分ける。例：12枚→[4,4,4]、20枚→[5,5,5,5] */
+    function splitSizes(total, size) {
+      const k = Math.ceil(total / size);
+      if (k <= 0) return [];
+      const small = Math.floor(total / k), extra = total % k;
+      return Array.from({ length: k }, (_, i) => small + (i < extra ? 1 : 0));
+    }
+
+    const NEAR_MIN_GAP = 10; // 同じまとまりの出来事どうしは、原則としてこの年数以上はなす（近すぎると難しくなりすぎるため）
+
+    /**
+     * 出来事を、近い年代どうしのまとまりにして選ぶ。
+     * ・範囲を年代順に並べて、まとまりの数で区切り、それぞれの区間から1枚を無作為に選ぶ（範囲全体から偏りなく出す）
+     * ・その年に近い順に、ほかの出来事と minGap 年以上はなれたものを集める
+     * ・はなせないときは minGap を小さくしてやり直す。それでも選べないときは null
+     */
+    function pickNearGroups(pool, sizes) {
+      for (const minGap of [NEAR_MIN_GAP, 5, 1]) {
+        for (let attempt = 0; attempt < 20; attempt++) {
+          const groups = tryNearGroups(pool, sizes, minGap);
+          if (groups) return groups;
+        }
+      }
+      return null;
+    }
+
+    function tryNearGroups(pool, sizes, minGap) {
+      const sorted = shuffleArray(pool).sort((a, b) => a.year - b.year);
+      let avail = sorted.slice();
+      const groups = [];
+      const k = sizes.length;
+      for (let i = 0; i < k; i++) {
+        const size = sizes[i];
+        const stratum = sorted.slice(Math.floor((i * sorted.length) / k), Math.floor(((i + 1) * sorted.length) / k))
+          .filter((c) => avail.includes(c));
+        const from = stratum.length ? stratum : avail;
+        if (!from.length) return null;
+        const anchor = from[Math.floor(Math.random() * from.length)];
+        const byDist = shuffleArray(avail).sort((a, b) => Math.abs(a.year - anchor.year) - Math.abs(b.year - anchor.year));
+        const grp = [anchor];
+        for (const c of byDist) {
+          if (grp.length >= size) break;
+          if (grp.some((x) => Math.abs(x.year - c.year) < minGap)) continue;
+          grp.push(c);
+        }
+        if (grp.length < size) return null;
+        avail = avail.filter((c) => !grp.includes(c));
+        groups.push(grp);
+      }
+      return groups;
+    }
+
     /** 単元のカードをIDつきで取り出す（同じ出来事は1枚にまとめて重複出題を防ぐ） */
     function deckCards(deck) {
       const seen = new Set();
@@ -7184,9 +7244,19 @@
         base = r.ordered[r.ordered.length - 1];           // 優先度の最も低いカードを基準に
         chosen = r.ordered.slice(0, total);
       } else {
-        const shuffled = shuffleArray(unique);
-        base = shuffled[0];
-        chosen = shuffled.slice(1, 1 + total);
+        // 範囲をまとめた単元（全範囲）では、近い年代の出来事を数枚ずつまとめて出す
+        //（無作為だと年代の離れたカードばかりになり、並べるのが簡単になりすぎるため）
+        const groups = isRangeDeckKey(currentDeckKey) && total < available
+          ? pickNearGroups(unique, splitSizes(total, NEAR_GROUP)) : null;
+        if (groups) {
+          chosen = groups.flat();
+          const rest = unique.filter((c) => !chosen.includes(c));
+          base = rest[Math.floor(Math.random() * rest.length)];
+        } else {
+          const shuffled = shuffleArray(unique);
+          base = shuffled[0];
+          chosen = shuffled.slice(1, 1 + total);
+        }
       }
       setupBoard(base, chosen, DIFFICULTIES[diffKey].lives);
 
@@ -9370,7 +9440,8 @@
         sel.value = String(ok.length ? ok[ok.length - 1] : TASK_COUNTS[0]);
       }
       const total = hasOwn(BUILTIN_DECKS, key) ? deckCards(BUILTIN_DECKS[key]).length : 0;
-      $("taskRangeInfo").textContent = `この範囲は${total}枚です（はじめに年表に置く基準カード1枚を除き、最大${avail}枚まで出題できます）。`;
+      $("taskRangeInfo").textContent = `この範囲は${total}枚です（はじめに年表に置く基準カード1枚を除き、最大${avail}枚まで出題できます）。` +
+        (isRangeDeckKey(key) ? "全範囲では、年代の離れたカードばかりにならないよう、近い年代の出来事を数枚ずつまとめて出題します。" : "");
       hideTaskOutput();
     }
 
@@ -9485,6 +9556,13 @@
     function buildWorksheetGroups(key, n) {
       const pool = deckCards(BUILTIN_DECKS[key]);
       const numGroups = Math.floor(Math.min(n, pool.length) / WS_GROUP);
+      // まず、近い年代の出来事どうしで問を作る（問は年代の古い順に並べる）
+      const near = pickNearGroups(pool, Array(numGroups).fill(WS_GROUP));
+      if (near) {
+        const avg = (g) => g.reduce((s, c) => s + c.year, 0) / g.length;
+        return { groups: near.sort((a, b) => avg(a) - avg(b)), sameYear: false, near: true };
+      }
+      // 近い年代でまとめられないとき（範囲の出来事がほぼ全部必要なときなど）は、無作為に組む
       for (let attempt = 0; attempt < 200; attempt++) {
         const rest = shuffleArray(pool);
         const groups = [];
@@ -9509,7 +9587,7 @@
 
     function buildWorksheet(t) {
       const deck = BUILTIN_DECKS[t.key];
-      const { groups, sameYear } = buildWorksheetGroups(t.key, t.n);
+      const { groups, sameYear, near } = buildWorksheetGroups(t.key, t.n);
       const sheet = el("div");
       sheet.appendChild(el("h1", null, "歴史の自習課題（プリント）"));
       sheet.appendChild(metaTable([
@@ -9519,7 +9597,8 @@
       const nameLine = el("p", "pa-name", "　　　年　　　組　　　番　名前 ");
       nameLine.appendChild(el("span", "pa-blank"));
       sheet.appendChild(nameLine);
-      sheet.appendChild(el("p", null, `各問のア〜${KANA5[WS_GROUP - 1]}の出来事を、年代の古いものから順に並べかえ、記号で答えなさい。`));
+      sheet.appendChild(el("p", null, `各問のア〜${KANA5[WS_GROUP - 1]}の出来事を、年代の古いものから順に並べかえ、記号で答えなさい。` +
+        (near ? "（各問には、近い時代の出来事を集めています）" : "")));
       const order = groups.map((g) => g.map((c, i) => ({ c, label: KANA5[i] })));
       order.forEach((items, qi) => {
         const q = el("div", "pa-q");
