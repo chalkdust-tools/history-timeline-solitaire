@@ -8,7 +8,8 @@
   <meta name="referrer" content="no-referrer" />
   <title>歴史タイムライン・ソリティア｜授業・自習用カードゲーム</title>
   <!--
-    歴史タイムライン・ソリティア v3.1.1（範囲をまとめた単元「日本史・世界史・全範囲」を追加）
+    歴史タイムライン・ソリティア v3.1.2（出題枚数に20・30・50・100枚を追加）
+    v3.1.1（範囲をまとめた単元「日本史・世界史・全範囲」を追加）
     v3.1（公開版：全28単元・500枚の問題データを統合。状態は未検証〔AIによる相互点検済み・教科書との照合前〕）
     - 単一HTMLファイルで動作（外部ライブラリ・サーバー・ログイン不要）
     - GitHub Pages などの静的ホスティングにそのまま配置できます（ファイル名 index.html）
@@ -1612,6 +1613,10 @@
             <option value="5">5枚（授業導入・短時間）</option>
             <option value="8" selected>8枚（標準・自習向け）</option>
             <option value="12">12枚（じっくり挑戦）</option>
+            <option value="20">20枚（単元の復習）</option>
+            <option value="30">30枚（まとめの復習）</option>
+            <option value="50">50枚（広い範囲の総復習）</option>
+            <option value="100">100枚（全範囲チャレンジ）</option>
           </select>
         </div>
         <button type="button" class="btn-primary" id="btnNewGame">🔄 最初からやり直す</button>
@@ -6267,7 +6272,7 @@
     const INPUT_LOCK_MS = 450;           // 配置直後の多重クリック防止時間
     const LIMITS = { deckTitle: 60, title: 80, desc: 300, category: 20, region: 20, era: 20, hint: 120, cards: 200 };
     const MIN_CARDS = 4;                 // 独自単元に必要な最低枚数（基準カード1枚＋出題3枚）
-    const GOAL_OPTIONS = [5, 8, 12];     // 出題枚数の選択肢
+    const GOAL_OPTIONS = [5, 8, 12, 20, 30, 50, 100];     // 出題枚数の選択肢
 
     // 共有URL・JSON入出力
     const SHARE_PREFIX = "deck=";        // 共有URLは「…/index.html#deck=1.z.（データ）」の形
